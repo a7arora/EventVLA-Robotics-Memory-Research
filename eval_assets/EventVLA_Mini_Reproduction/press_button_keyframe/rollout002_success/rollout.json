@@ -1,0 +1,10 @@
+{
+  "task": "press_button_keyframe",
+  "rollout": 2,
+  "seed": 100001,
+  "result": "success",
+  "success": true,
+  "max_reward": 1.0,
+  "environment_steps": 333,
+  "action_plan_count": 10
+}

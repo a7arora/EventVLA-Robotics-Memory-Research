@@ -1,0 +1,172 @@
+{
+  "plan_index": 13,
+  "env_step": 540,
+  "video_time_mmss": "00:54",
+  "video_time_seconds": 54,
+  "video_frame_rate": 10,
+  "action_count": 50,
+  "keyframe_count": 3,
+  "keyframes": [
+    {
+      "file": "historical_keyframe01_step000092_cam_high.png",
+      "source_step": 92,
+      "view": "cam_high",
+      "confidence": 0.9921875
+    },
+    {
+      "file": "historical_keyframe02_step000291_cam_high.png",
+      "source_step": 291,
+      "view": "cam_high",
+      "confidence": 0.97265625
+    },
+    {
+      "file": "historical_keyframe03_step000490_cam_high.png",
+      "source_step": 490,
+      "view": "cam_high",
+      "confidence": 0.87109375
+    }
+  ],
+  "historical_keyframes": [
+    {
+      "file": "historical_keyframe01_step000092_cam_high.png",
+      "source_step": 92,
+      "view": "cam_high",
+      "confidence": 0.9921875
+    },
+    {
+      "file": "historical_keyframe02_step000291_cam_high.png",
+      "source_step": 291,
+      "view": "cam_high",
+      "confidence": 0.97265625
+    },
+    {
+      "file": "historical_keyframe03_step000490_cam_high.png",
+      "source_step": 490,
+      "view": "cam_high",
+      "confidence": 0.87109375
+    }
+  ],
+  "observation_anchor_count": 12,
+  "observation_anchors": [
+    {
+      "file": "observation_anchor01_initial_source_step000000_cam_high.png",
+      "time_role": "first",
+      "time_index": 0,
+      "requested_step": 0,
+      "requested_delta_steps": null,
+      "absolute_index": 0,
+      "source_step": 0,
+      "view": "cam_high"
+    },
+    {
+      "file": "observation_anchor01_initial_source_step000000_cam_left_wrist.png",
+      "time_role": "first",
+      "time_index": 0,
+      "requested_step": 0,
+      "requested_delta_steps": null,
+      "absolute_index": 0,
+      "source_step": 0,
+      "view": "cam_left_wrist"
+    },
+    {
+      "file": "observation_anchor01_initial_source_step000000_cam_right_wrist.png",
+      "time_role": "first",
+      "time_index": 0,
+      "requested_step": 0,
+      "requested_delta_steps": null,
+      "absolute_index": 0,
+      "source_step": 0,
+      "view": "cam_right_wrist"
+    },
+    {
+      "file": "observation_anchor02_history_minus030steps_source_step000510_cam_high.png",
+      "time_role": "history",
+      "time_index": 1,
+      "requested_step": 510,
+      "requested_delta_steps": -30,
+      "absolute_index": null,
+      "source_step": 510,
+      "view": "cam_high"
+    },
+    {
+      "file": "observation_anchor02_history_minus030steps_source_step000510_cam_left_wrist.png",
+      "time_role": "history",
+      "time_index": 1,
+      "requested_step": 510,
+      "requested_delta_steps": -30,
+      "absolute_index": null,
+      "source_step": 510,
+      "view": "cam_left_wrist"
+    },
+    {
+      "file": "observation_anchor02_history_minus030steps_source_step000510_cam_right_wrist.png",
+      "time_role": "history",
+      "time_index": 1,
+      "requested_step": 510,
+      "requested_delta_steps": -30,
+      "absolute_index": null,
+      "source_step": 510,
+      "view": "cam_right_wrist"
+    },
+    {
+      "file": "observation_anchor03_history_minus015steps_source_step000525_cam_high.png",
+      "time_role": "history",
+      "time_index": 2,
+      "requested_step": 525,
+      "requested_delta_steps": -15,
+      "absolute_index": null,
+      "source_step": 525,
+      "view": "cam_high"
+    },
+    {
+      "file": "observation_anchor03_history_minus015steps_source_step000525_cam_left_wrist.png",
+      "time_role": "history",
+      "time_index": 2,
+      "requested_step": 525,
+      "requested_delta_steps": -15,
+      "absolute_index": null,
+      "source_step": 525,
+      "view": "cam_left_wrist"
+    },
+    {
+      "file": "observation_anchor03_history_minus015steps_source_step000525_cam_right_wrist.png",
+      "time_role": "history",
+      "time_index": 2,
+      "requested_step": 525,
+      "requested_delta_steps": -15,
+      "absolute_index": null,
+      "source_step": 525,
+      "view": "cam_right_wrist"
+    },
+    {
+      "file": "observation_anchor04_current_source_step000540_cam_high.png",
+      "time_role": "current",
+      "time_index": 3,
+      "requested_step": 540,
+      "requested_delta_steps": 0,
+      "absolute_index": null,
+      "source_step": 540,
+      "view": "cam_high"
+    },
+    {
+      "file": "observation_anchor04_current_source_step000540_cam_left_wrist.png",
+      "time_role": "current",
+      "time_index": 3,
+      "requested_step": 540,
+      "requested_delta_steps": 0,
+      "absolute_index": null,
+      "source_step": 540,
+      "view": "cam_left_wrist"
+    },
+    {
+      "file": "observation_anchor04_current_source_step000540_cam_right_wrist.png",
+      "time_role": "current",
+      "time_index": 3,
+      "requested_step": 540,
+      "requested_delta_steps": 0,
+      "absolute_index": null,
+      "source_step": 540,
+      "view": "cam_right_wrist"
+    }
+  ]
+}

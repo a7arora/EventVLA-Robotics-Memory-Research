@@ -1,0 +1,148 @@
+{
+  "plan_index": 14,
+  "env_step": 587,
+  "video_time_mmss": "00:58",
+  "video_time_seconds": 58,
+  "video_frame_rate": 10,
+  "action_count": 50,
+  "keyframe_count": 1,
+  "keyframes": [
+    {
+      "file": "historical_keyframe01_step000187_cam_high.png",
+      "source_step": 187,
+      "view": "cam_high",
+      "confidence": 1.0
+    }
+  ],
+  "historical_keyframes": [
+    {
+      "file": "historical_keyframe01_step000187_cam_high.png",
+      "source_step": 187,
+      "view": "cam_high",
+      "confidence": 1.0
+    }
+  ],
+  "observation_anchor_count": 12,
+  "observation_anchors": [
+    {
+      "file": "observation_anchor01_initial_source_step000000_cam_high.png",
+      "time_role": "first",
+      "time_index": 0,
+      "requested_step": 0,
+      "requested_delta_steps": null,
+      "absolute_index": 0,
+      "source_step": 0,
+      "view": "cam_high"
+    },
+    {
+      "file": "observation_anchor01_initial_source_step000000_cam_left_wrist.png",
+      "time_role": "first",
+      "time_index": 0,
+      "requested_step": 0,
+      "requested_delta_steps": null,
+      "absolute_index": 0,
+      "source_step": 0,
+      "view": "cam_left_wrist"
+    },
+    {
+      "file": "observation_anchor01_initial_source_step000000_cam_right_wrist.png",
+      "time_role": "first",
+      "time_index": 0,
+      "requested_step": 0,
+      "requested_delta_steps": null,
+      "absolute_index": 0,
+      "source_step": 0,
+      "view": "cam_right_wrist"
+    },
+    {
+      "file": "observation_anchor02_history_minus030steps_source_step000557_cam_high.png",
+      "time_role": "history",
+      "time_index": 1,
+      "requested_step": 557,
+      "requested_delta_steps": -30,
+      "absolute_index": null,
+      "source_step": 557,
+      "view": "cam_high"
+    },
+    {
+      "file": "observation_anchor02_history_minus030steps_source_step000557_cam_left_wrist.png",
+      "time_role": "history",
+      "time_index": 1,
+      "requested_step": 557,
+      "requested_delta_steps": -30,
+      "absolute_index": null,
+      "source_step": 557,
+      "view": "cam_left_wrist"
+    },
+    {
+      "file": "observation_anchor02_history_minus030steps_source_step000557_cam_right_wrist.png",
+      "time_role": "history",
+      "time_index": 1,
+      "requested_step": 557,
+      "requested_delta_steps": -30,
+      "absolute_index": null,
+      "source_step": 557,
+      "view": "cam_right_wrist"
+    },
+    {
+      "file": "observation_anchor03_history_minus015steps_source_step000572_cam_high.png",
+      "time_role": "history",
+      "time_index": 2,
+      "requested_step": 572,
+      "requested_delta_steps": -15,
+      "absolute_index": null,
+      "source_step": 572,
+      "view": "cam_high"
+    },
+    {
+      "file": "observation_anchor03_history_minus015steps_source_step000572_cam_left_wrist.png",
+      "time_role": "history",
+      "time_index": 2,
+      "requested_step": 572,
+      "requested_delta_steps": -15,
+      "absolute_index": null,
+      "source_step": 572,
+      "view": "cam_left_wrist"
+    },
+    {
+      "file": "observation_anchor03_history_minus015steps_source_step000572_cam_right_wrist.png",
+      "time_role": "history",
+      "time_index": 2,
+      "requested_step": 572,
+      "requested_delta_steps": -15,
+      "absolute_index": null,
+      "source_step": 572,
+      "view": "cam_right_wrist"
+    },
+    {
+      "file": "observation_anchor04_current_source_step000587_cam_high.png",
+      "time_role": "current",
+      "time_index": 3,
+      "requested_step": 587,
+      "requested_delta_steps": 0,
+      "absolute_index": null,
+      "source_step": 587,
+      "view": "cam_high"
+    },
+    {
+      "file": "observation_anchor04_current_source_step000587_cam_left_wrist.png",
+      "time_role": "current",
+      "time_index": 3,
+      "requested_step": 587,
+      "requested_delta_steps": 0,
+      "absolute_index": null,
+      "source_step": 587,
+      "view": "cam_left_wrist"
+    },
+    {
+      "file": "observation_anchor04_current_source_step000587_cam_right_wrist.png",
+      "time_role": "current",
+      "time_index": 3,
+      "requested_step": 587,
+      "requested_delta_steps": 0,
+      "absolute_index": null,
+      "source_step": 587,
+      "view": "cam_right_wrist"
+    }
+  ]
+}

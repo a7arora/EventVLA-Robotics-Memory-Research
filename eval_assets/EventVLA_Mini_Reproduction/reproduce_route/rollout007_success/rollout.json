@@ -1,0 +1,10 @@
+{
+  "task": "reproduce_route",
+  "rollout": 7,
+  "seed": 100006,
+  "result": "success",
+  "success": true,
+  "max_reward": 1.0,
+  "environment_steps": 1371,
+  "action_plan_count": 30
+}

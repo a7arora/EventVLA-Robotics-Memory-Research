@@ -1,0 +1,10 @@
+{
+  "task": "put_back_block_hard",
+  "rollout": 12,
+  "seed": 100013,
+  "result": "success",
+  "success": true,
+  "max_reward": 1.0,
+  "environment_steps": 1394,
+  "action_plan_count": 29
+}

@@ -1,0 +1,10 @@
+{
+  "task": "rearrange_blocks_hard",
+  "rollout": 13,
+  "seed": 100012,
+  "result": "fail",
+  "success": false,
+  "max_reward": 0.8,
+  "environment_steps": 1200,
+  "action_plan_count": 25
+}

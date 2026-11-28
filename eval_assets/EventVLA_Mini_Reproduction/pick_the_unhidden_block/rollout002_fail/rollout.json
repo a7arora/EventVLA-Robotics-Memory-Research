@@ -1,0 +1,10 @@
+{
+  "task": "pick_the_unhidden_block",
+  "rollout": 2,
+  "seed": 100001,
+  "result": "fail",
+  "success": false,
+  "max_reward": 0.45,
+  "environment_steps": 1000,
+  "action_plan_count": 22
+}
