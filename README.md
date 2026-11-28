@@ -1,5 +1,15 @@
 # EventVLA
 
+## My Extensions and Experiments
+
+I extended the EventVLA and RoboTwin-Mem code in this fork to study how a robot can keep and use visual evidence during long-horizon tasks, and how keyframe supervision affects that memory.
+
+- **Runtime keyframe memory:** I added evaluation support for committing task-relevant predicted frames to the policy's visual memory, optionally replanning after a memory update, and comparing pure image keyframe memory with a raw-anchor-only baseline. See the [memory configuration](EventVLA/eventvla/model/memory_ablation.py) and [RoboTwin-Mem evaluation scripts](EventVLA/examples/RoboTwin-Mem/eval_batch/).
+- **Repair and keyframe-label experiments:** I built an experimental DAgger pipeline that finds the first mistake in failed rollouts, replays and repairs trajectories with task-specific simulator recovery, then compares keyframes labeled from corrected videos, failed-plus-corrected videos, and author-labeled examples. The pipeline trains separate models from the same starting checkpoint and evaluates them with matched task settings. See [the experiment code and setup](RoboTwin-Mem/script/dagger/).
+- **Eight-task evaluation artifacts:** I ran simulated RoboTwin-Mem evaluations and included the rollout videos, task outcomes, camera observations, keyframe snapshots, memory records, and logs under [`eval_assets/EventVLA_Mini_Reproduction/`](eval_assets/EventVLA_Mini_Reproduction/). These artifacts support examining what visual evidence the policy received during each rollout.
+
+The experiments are designed to compare memory and keyframe-labeling choices; this README does not claim a particular performance improvement. The project description and paper information below describe the original EventVLA work this fork builds on.
+
 **EventVLA: Event-Driven Visual Evidence Memory for Long-Horizon Vision-Language-Action Policies**
 
 > News: EventVLA has been accepted to the Conference on Robot Learning (CoRL) 2026.
