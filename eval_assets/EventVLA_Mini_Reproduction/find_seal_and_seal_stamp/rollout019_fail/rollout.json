@@ -1,0 +1,10 @@
+{
+  "task": "find_seal_and_seal_stamp",
+  "rollout": 19,
+  "seed": 100030,
+  "result": "fail",
+  "success": false,
+  "max_reward": 0.0,
+  "environment_steps": 1800,
+  "action_plan_count": 39
+}

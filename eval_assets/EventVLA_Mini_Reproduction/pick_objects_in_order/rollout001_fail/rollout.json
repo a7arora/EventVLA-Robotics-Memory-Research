@@ -1,0 +1,10 @@
+{
+  "task": "pick_objects_in_order",
+  "rollout": 1,
+  "seed": 100000,
+  "result": "fail",
+  "success": false,
+  "max_reward": 0.6666666666666666,
+  "environment_steps": 1500,
+  "action_plan_count": 33
+}

@@ -1,0 +1,61 @@
+{
+  "plan_index": 11,
+  "env_step": 452,
+  "video_time_mmss": "00:45",
+  "video_time_seconds": 45,
+  "video_frame_rate": 10,
+  "action_count": 50,
+  "keyframe_count": 2,
+  "keyframes": [
+    {
+      "file": "historical_keyframe01_step000097_cam_high.png",
+      "source_step": 97,
+      "view": "cam_high",
+      "confidence": 0.734375
+    },
+    {
+      "file": "historical_keyframe02_step000302_cam_high.png",
+      "source_step": 302,
+      "view": "cam_high",
+      "confidence": 1.0
+    }
+  ],
+  "approximate_observation_anchors": [
+    {
+      "file": "initial_observation_approximate.png",
+      "role": "initial",
+      "source_step_approximate": 0,
+      "source_time_seconds_approximate": 0.0,
+      "source_video_frame": 0
+    },
+    {
+      "file": "recent_observation_minus_1p5s_approximate.png",
+      "role": "history_minus_15_steps",
+      "source_step_approximate": 437,
+      "source_time_seconds_approximate": 43.7,
+      "source_video_frame": 437
+    },
+    {
+      "file": "recent_observation_minus_3s_approximate.png",
+      "role": "history_minus_30_steps",
+      "source_step_approximate": 422,
+      "source_time_seconds_approximate": 42.2,
+      "source_video_frame": 422
+    }
+  ],
+  "approximate_observation_anchor_note": "Sampled from the rollout video at its recorded frame rate (10 fps). The minus 1.5s and minus 3s names correspond to 15 and 30 simulator steps. This video-derived view is only an approximation; it is not the exact multi-camera tensor/image input sent to the policy. Before a requested history offset is available, the sample is clamped to frame 0.",
+  "historical_keyframes": [
+    {
+      "file": "historical_keyframe01_step000097_cam_high.png",
+      "source_step": 97,
+      "view": "cam_high",
+      "confidence": 0.734375
+    },
+    {
+      "file": "historical_keyframe02_step000302_cam_high.png",
+      "source_step": 302,
+      "view": "cam_high",
+      "confidence": 1.0
+    }
+  ]
+}

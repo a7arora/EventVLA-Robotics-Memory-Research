@@ -1,0 +1,10 @@
+{
+  "task": "cover_blocks_hard",
+  "rollout": 7,
+  "seed": 100006,
+  "result": "fail",
+  "success": false,
+  "max_reward": 0.2,
+  "environment_steps": 1700,
+  "action_plan_count": 36
+}

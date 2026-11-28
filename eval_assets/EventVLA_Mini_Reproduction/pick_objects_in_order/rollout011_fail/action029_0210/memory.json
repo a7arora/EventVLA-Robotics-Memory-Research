@@ -1,0 +1,73 @@
+{
+  "plan_index": 29,
+  "env_step": 1304,
+  "video_time_mmss": "02:10",
+  "video_time_seconds": 130,
+  "video_frame_rate": 10,
+  "action_count": 50,
+  "keyframe_count": 3,
+  "keyframes": [
+    {
+      "file": "historical_keyframe01_step000093_cam_high.png",
+      "source_step": 93,
+      "view": "cam_high",
+      "confidence": 0.69921875
+    },
+    {
+      "file": "historical_keyframe02_step000298_cam_high.png",
+      "source_step": 298,
+      "view": "cam_high",
+      "confidence": 1.0
+    },
+    {
+      "file": "historical_keyframe03_step000504_cam_high.png",
+      "source_step": 504,
+      "view": "cam_high",
+      "confidence": 1.0
+    }
+  ],
+  "approximate_observation_anchors": [
+    {
+      "file": "initial_observation_approximate.png",
+      "role": "initial",
+      "source_step_approximate": 0,
+      "source_time_seconds_approximate": 0.0,
+      "source_video_frame": 0
+    },
+    {
+      "file": "recent_observation_minus_1p5s_approximate.png",
+      "role": "history_minus_15_steps",
+      "source_step_approximate": 1289,
+      "source_time_seconds_approximate": 128.9,
+      "source_video_frame": 1289
+    },
+    {
+      "file": "recent_observation_minus_3s_approximate.png",
+      "role": "history_minus_30_steps",
+      "source_step_approximate": 1274,
+      "source_time_seconds_approximate": 127.4,
+      "source_video_frame": 1274
+    }
+  ],
+  "approximate_observation_anchor_note": "Sampled from the rollout video at its recorded frame rate (10 fps). The minus 1.5s and minus 3s names correspond to 15 and 30 simulator steps. This video-derived view is only an approximation; it is not the exact multi-camera tensor/image input sent to the policy. Before a requested history offset is available, the sample is clamped to frame 0.",
+  "historical_keyframes": [
+    {
+      "file": "historical_keyframe01_step000093_cam_high.png",
+      "source_step": 93,
+      "view": "cam_high",
+      "confidence": 0.69921875
+    },
+    {
+      "file": "historical_keyframe02_step000298_cam_high.png",
+      "source_step": 298,
+      "view": "cam_high",
+      "confidence": 1.0
+    },
+    {
+      "file": "historical_keyframe03_step000504_cam_high.png",
+      "source_step": 504,
+      "view": "cam_high",
+      "confidence": 1.0
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+Eval log for find_seal_and_seal_stamp | model2robotwin_mem_interface | demo_clean | pure_image_keyframe_memory
+Timestamp: 2026-11-12 08:40:24
+
+episode_id=0, seed=100000, result=Success, max reward: 0
+episode_id=1, seed=100001, result=Success, max reward: 0
+episode_id=2, seed=100002, result=Success, max reward: 0
+episode_id=3, seed=100006, result=Success, max reward: 0
+episode_id=4, seed=100007, result=Success, max reward: 0
+episode_id=5, seed=100008, result=Success, max reward: 0
+episode_id=6, seed=100009, result=Success, max reward: 0
+episode_id=7, seed=100010, result=Fail, max reward: 0
+episode_id=8, seed=100011, result=Success, max reward: 0
+episode_id=9, seed=100012, result=Success, max reward: 0
+episode_id=10, seed=100013, result=Fail, max reward: 0
+episode_id=11, seed=100021, result=Success, max reward: 0
+episode_id=12, seed=100023, result=Success, max reward: 0
+episode_id=13, seed=100025, result=Fail, max reward: 0
+episode_id=14, seed=100026, result=Success, max reward: 0
+episode_id=15, seed=100027, result=Success, max reward: 0
+episode_id=16, seed=100028, result=Success, max reward: 0
+episode_id=17, seed=100029, result=Success, max reward: 0
+episode_id=18, seed=100030, result=Fail, max reward: 0
+episode_id=19, seed=100031, result=Success, max reward: 0
