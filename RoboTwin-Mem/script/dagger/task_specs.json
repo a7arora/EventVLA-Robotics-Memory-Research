@@ -1,0 +1,50 @@
+{
+  "cover_blocks_hard": {
+    "description": "Open the covers one by one, close them after inspection, then reopen them in the order red, green, blue, yellow.",
+    "success_conditions": "Each of the four covers is inspected in sequence and returned to its covered position. Then all four covers are opened in the order of the colors shown under them: red, green, blue, yellow. The task succeeds only after the final ordered cover is opened without violating the task sequence.",
+    "keyframe_definition": "Capture the transient visual evidence of the hidden block color revealed while each cover is lifted during the inspection pass. The image should show enough of the block to identify its color before the cover is closed.",
+    "keyframe_count": 4
+  },
+  "pick_the_unhidden_block": {
+    "description": "Open the covers one by one to identify the hidden colors, close them after inspection, then pick up the visible block whose color is not hidden.",
+    "success_conditions": "Inspect every reference cover, return the covers closed, identify the color that is not represented under the covers, and lift the matching visible block while leaving the distractors in place.",
+    "keyframe_definition": "Capture the hidden block color while each reference cover is lifted and the color is visibly identifiable.",
+    "keyframe_count": 3
+  },
+  "find_seal_and_seal_stamp": {
+    "description": "Open the covers one by one to find and take out the seal, close the cover after inspection, stamp with it, then return it under its original cover.",
+    "success_conditions": "Find the seal under one of the covers, take it out, place it on the stamp target at least once, return it under its original cover, and restore that cover. Only inspect covers through the seal location.",
+    "keyframe_definition": "Capture the first clear view of the seal under its original cover; this transient reveal identifies which cover contains the seal.",
+    "keyframe_count": null
+  },
+  "pick_objects_in_order": {
+    "description": "Open the covers one by one to observe the objects inside, close them after inspection, then pick up the objects in the observed order.",
+    "success_conditions": "Inspect all covers in the required order, close them, and lift the visible objects in exactly the left-to-right order observed under the covers. Do not lift an incorrect object or reorder picks.",
+    "keyframe_definition": "Capture each object identity while its cover is lifted and the object is visible, before closing the cover.",
+    "keyframe_count": 3
+  },
+  "put_back_block_hard": {
+    "description": "For each row, move the center block to a randomly selected outer pad and back to center, then press the button. Finally, return both blocks to the same outer pads they first visited and press the button.",
+    "success_conditions": "For each block, record its first visited outer pad, complete the required center/outer-pad sequence and button presses in order, then place both blocks on those same first-visited outer pads and press the final button. The task's state machine must reach success.",
+    "keyframe_definition": "Capture each block at its first successful placement on an outer pad; the pad identity is transient task evidence needed for the final restoration.",
+    "keyframe_count": 2
+  },
+  "press_button_keyframe": {
+    "description": "Read the two number cards, press the left button as many times as the left card shows, press the middle button as many times as the right card shows, then press the confirm button once.",
+    "success_conditions": "The left button press count must equal the left card, the middle button press count must equal the right card, and the confirm button must be pressed exactly once.",
+    "keyframe_definition": "Capture the task-critical button press events: each successful press on the left and middle buttons is a discrete count that must be remembered. Select the frame at each registered depression, not a card-reading frame, unless the task-specific annotated examples show otherwise.",
+    "keyframe_count": null
+  },
+  "rearrange_blocks_hard": {
+    "description": "Move a chosen block from its mat to the center and press the button, return that block to its mat and press again, then move the other block to the center and press once more.",
+    "success_conditions": "Move one block to center, press once, restore it to its home mat, press a second time, move the other block to center, and press a third time. The state machine requires the correct block/order and button count.",
+    "keyframe_definition": "Capture the first block's identity or initial choice at the decision point that distinguishes it from the other block, as defined by the task's reference annotation.",
+    "keyframe_count": 1
+  },
+  "reproduce_route": {
+    "description": "Move the center red block to the four blue pads in a random order, returning it to the center. Then use the outside red block to repeat the same pad order.",
+    "success_conditions": "Demonstrate the randomly selected route with the center block, return it to center, press the button, reproduce the same four pad sequence with the second block, and complete the final button press.",
+    "keyframe_definition": "Capture each route waypoint when the first block is stably placed on the corresponding pad; the ordered sequence must remain visually identifiable.",
+    "keyframe_count": 4
+  }
+}

@@ -1,0 +1,531 @@
+import sys
+import os
+import subprocess
+import json
+
+sys.path.append("./")
+sys.path.append(f"./policy")
+sys.path.append("./description/utils")
+from envs import CONFIGS_PATH
+from envs.utils.create_actor import UnStableError
+
+import numpy as np
+from pathlib import Path
+from collections import deque
+import traceback
+
+import yaml
+from datetime import datetime
+import importlib
+import argparse
+import pdb
+
+from generate_episode_instructions import *
+
+current_file_path = os.path.abspath(__file__)
+parent_directory = os.path.dirname(current_file_path)
+
+
+def prepare_eval_video_output(final_video_path):
+    final_path = Path(final_video_path)
+    tmp_root = Path(os.environ.get("ROBOTWIN_EVAL_VIDEO_TMPDIR", "/tmp/robotwin_eval_video"))
+    tmp_dir = tmp_root / str(os.getpid())
+    tmp_dir.mkdir(parents=True, exist_ok=True)
+    tmp_name = f"{final_path.parent.name.replace(' ', '_')}_{final_path.name}"
+    tmp_path = tmp_dir / tmp_name
+    if tmp_path.exists():
+        tmp_path.unlink()
+    return tmp_path, final_path
+
+
+def _recovery_json_default(value):
+    if isinstance(value, np.ndarray):
+        return value.tolist()
+    if isinstance(value, (np.integer, np.floating, np.bool_)):
+        return value.item()
+    if isinstance(value, Path):
+        return str(value)
+    raise TypeError(f"Object of type {type(value).__name__} is not JSON serializable")
+
+
+
+
+def _start_recovery_view_encoders(rollout_dir: Path, observation: dict, fps: int = 10):
+    """Record synchronized camera streams for replay and offline VLM labels."""
+    view_dir = rollout_dir / "views"
+    view_dir.mkdir(parents=True, exist_ok=True)
+    encoders = {}
+    for camera_name in ("head_camera", "left_camera", "right_camera"):
+        frame = observation.get("observation", {}).get(camera_name, {}).get("rgb")
+        if frame is None:
+            continue
+        frame = np.asarray(frame)
+        height, width = frame.shape[:2]
+        output_path = view_dir / f"{camera_name}.mp4"
+        encoders[camera_name] = subprocess.Popen(
+            [
+                "ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo",
+                "-pixel_format", "rgb24", "-video_size", f"{width}x{height}",
+                "-framerate", str(fps), "-i", "-", "-an", "-pix_fmt", "yuv420p",
+                "-vcodec", "libx264", "-crf", "20", str(output_path),
+            ],
+            stdin=subprocess.PIPE,
+        )
+    return encoders
+
+
+def _close_recovery_view_encoders(encoders):
+    for encoder in encoders.values():
+        if encoder.stdin is not None:
+            encoder.stdin.close()
+        encoder.wait()
+
+
+def class_decorator(task_name):
+    envs_module = importlib.import_module(f"envs.{task_name}")
+    try:
+        env_class = getattr(envs_module, task_name)
+        env_instance = env_class()
+    except:
+        raise SystemExit("No Task")
+    return env_instance
+
+
+def eval_function_decorator(policy_name, model_name):
+    try:
+        policy_model = importlib.import_module(policy_name)
+        return getattr(policy_model, model_name)
+    except ImportError as e:
+        raise e
+
+def get_camera_config(camera_type):
+    camera_config_path = os.path.join(parent_directory, "../task_config/_camera_config.yml")
+
+    assert os.path.isfile(camera_config_path), "task config file is missing"
+
+    with open(camera_config_path, "r", encoding="utf-8") as f:
+        args = yaml.load(f.read(), Loader=yaml.FullLoader)
+
+    assert camera_type in args, f"camera {camera_type} is not defined"
+    return args[camera_type]
+
+
+def get_embodiment_config(robot_file):
+    robot_config_file = os.path.join(robot_file, "config.yml")
+    with open(robot_config_file, "r", encoding="utf-8") as f:
+        embodiment_args = yaml.load(f.read(), Loader=yaml.FullLoader)
+    return embodiment_args
+
+
+def main(usr_args):
+    current_time = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+    task_name = usr_args["task_name"]
+    task_config = usr_args["task_config"]
+    ckpt_setting = usr_args["ckpt_setting"]
+    # checkpoint_num = usr_args['checkpoint_num']
+    policy_name = usr_args["policy_name"]
+    instruction_type = usr_args["instruction_type"]
+    save_dir = None
+    video_save_dir = None
+    video_size = None
+
+    get_model = eval_function_decorator(policy_name, "get_model")
+
+    with open(f"./task_config/{task_config}.yml", "r", encoding="utf-8") as f:
+        args = yaml.load(f.read(), Loader=yaml.FullLoader)
+
+    args['task_name'] = task_name
+    args["task_config"] = task_config
+    args["ckpt_setting"] = ckpt_setting
+
+    embodiment_type = args.get("embodiment")
+    embodiment_config_path = os.path.join(CONFIGS_PATH, "_embodiment_config.yml")
+
+    with open(embodiment_config_path, "r", encoding="utf-8") as f:
+        _embodiment_types = yaml.load(f.read(), Loader=yaml.FullLoader)
+
+    def get_embodiment_file(embodiment_type):
+        robot_file = _embodiment_types[embodiment_type]["file_path"]
+        if robot_file is None:
+            raise "No embodiment files"
+        return robot_file
+
+    with open(CONFIGS_PATH + "_camera_config.yml", "r", encoding="utf-8") as f:
+        _camera_config = yaml.load(f.read(), Loader=yaml.FullLoader)
+
+    head_camera_type = args["camera"]["head_camera_type"]
+    args["head_camera_h"] = _camera_config[head_camera_type]["h"]
+    args["head_camera_w"] = _camera_config[head_camera_type]["w"]
+
+    if len(embodiment_type) == 1:
+        args["left_robot_file"] = get_embodiment_file(embodiment_type[0])
+        args["right_robot_file"] = get_embodiment_file(embodiment_type[0])
+        args["dual_arm_embodied"] = True
+    elif len(embodiment_type) == 3:
+        args["left_robot_file"] = get_embodiment_file(embodiment_type[0])
+        args["right_robot_file"] = get_embodiment_file(embodiment_type[1])
+        args["embodiment_dis"] = embodiment_type[2]
+        args["dual_arm_embodied"] = False
+    else:
+        raise "embodiment items should be 1 or 3"
+
+    args["left_embodiment_config"] = get_embodiment_config(args["left_robot_file"])
+    args["right_embodiment_config"] = get_embodiment_config(args["right_robot_file"])
+
+    if len(embodiment_type) == 1:
+        embodiment_name = str(embodiment_type[0])
+    else:
+        embodiment_name = str(embodiment_type[0]) + "+" + str(embodiment_type[1])
+
+    run_id = os.environ.get("EVENTVLA_EVAL_RUN_ID") or datetime.now().strftime("%Y%m%d_%H%M%S")
+    save_dir = Path("eval_result") / run_id / task_name
+    save_dir.mkdir(parents=True, exist_ok=True)
+
+    log_file = save_dir / "eval_log.txt"
+    args["log_file"] = str(log_file)
+    with open(log_file, "w", encoding="utf-8") as f:
+        f.write(f"Eval log for {task_name} | {policy_name} | {task_config} | {ckpt_setting}\n")
+        f.write(f"Timestamp: {current_time}\n\n")
+
+    video_size = None
+    if args["eval_video_log"]:
+        video_save_dir = save_dir
+        camera_config = get_camera_config(args["camera"]["head_camera_type"])
+        video_size = str(camera_config["w"]) + "x" + str(camera_config["h"])
+        video_save_dir.mkdir(parents=True, exist_ok=True)
+
+    # output camera config
+    print("============= Config =============\n")
+    print("\033[95mMessy Table:\033[0m " + str(args["domain_randomization"]["cluttered_table"]))
+    print("\033[95mRandom Background:\033[0m " + str(args["domain_randomization"]["random_background"]))
+    if args["domain_randomization"]["random_background"]:
+        print(" - Clean Background Rate: " + str(args["domain_randomization"]["clean_background_rate"]))
+    print("\033[95mRandom Light:\033[0m " + str(args["domain_randomization"]["random_light"]))
+    if args["domain_randomization"]["random_light"]:
+        print(" - Crazy Random Light Rate: " + str(args["domain_randomization"]["crazy_random_light_rate"]))
+    print("\033[95mRandom Table Height:\033[0m " + str(args["domain_randomization"]["random_table_height"]))
+    print("\033[95mRandom Head Camera Distance:\033[0m " + str(args["domain_randomization"]["random_head_camera_dis"]))
+
+    print("\033[94mHead Camera Config:\033[0m " + str(args["camera"]["head_camera_type"]) + f", " +
+          str(args["camera"]["collect_head_camera"]))
+    print("\033[94mWrist Camera Config:\033[0m " + str(args["camera"]["wrist_camera_type"]) + f", " +
+          str(args["camera"]["collect_wrist_camera"]))
+    print("\033[94mEmbodiment Config:\033[0m " + embodiment_name)
+    print("\n==================================")
+
+    TASK_ENV = class_decorator(args["task_name"])
+    args["policy_name"] = policy_name
+    usr_args["left_arm_dim"] = len(args["left_embodiment_config"]["arm_joints_name"][0])
+    usr_args["right_arm_dim"] = len(args["right_embodiment_config"]["arm_joints_name"][1])
+
+    seed = usr_args["seed"]
+
+    st_seed = 100000 * (1 + seed)
+    suc_nums = []
+    test_num = max(1, int(os.environ.get("ROBOTWIN_EVAL_EPISODES", "100")))
+    topk = 1
+
+    model = get_model(usr_args)
+    st_seed, suc_num, task_total_reward = eval_policy(task_name,
+                                   TASK_ENV,
+                                   args,
+                                   model,
+                                   st_seed,
+                                   test_num=test_num,
+                                   video_size=video_size,
+                                   instruction_type=instruction_type)
+    suc_nums.append(suc_num)
+
+    topk_success_rate = sorted(suc_nums, reverse=True)[:topk]
+
+    file_path = os.path.join(save_dir, "_result.txt")
+    with open(file_path, "w", encoding="utf-8") as file:
+        file.write(f"Timestamp: {current_time}\n\n")
+        file.write(f"Instruction Type: {instruction_type}\n\n")
+
+        # Success Rate
+        success_rates = (np.asarray(suc_nums, dtype=float) / float(test_num)).reshape(-1)
+        for sr in success_rates:
+            file.write(f"Success Rate: {sr}\n")
+
+        file.write("\n")  # 分隔一下
+
+        # Reward
+        rewards = task_total_reward / test_num
+        if np.isscalar(rewards):
+            file.write(f"Reward: {float(rewards)}\n")
+        else:
+            rewards = np.asarray(rewards, dtype=float).reshape(-1)
+            for r in rewards:
+                file.write(f"Reward: {r}\n")
+
+    print(f"Data has been saved to {file_path}")
+    # return task_reward
+
+def eval_policy(task_name,
+                TASK_ENV,
+                args,
+                model,
+                st_seed,
+                test_num=100,
+                video_size=None,
+                instruction_type=None):
+    print(f"\033[34mTask Name: {args['task_name']}\033[0m")
+    print(f"\033[34mPolicy Name: {args['policy_name']}\033[0m")
+
+    expert_check = True
+    TASK_ENV.suc = 0
+    TASK_ENV.test_num = 0
+
+    now_id = 0
+    succ_seed = 0
+    suc_test_seed_list = []
+
+    policy_name = args["policy_name"]
+    eval_func = eval_function_decorator(policy_name, "eval")
+    reset_func = eval_function_decorator(policy_name, "reset_model")
+
+    now_seed = st_seed
+    task_total_reward = 0
+    clear_cache_freq = args["clear_cache_freq"]
+
+    args["eval_mode"] = True
+    # The expert pre-check is not an evaluated rollout and has no video writer.
+    # Set a per-rollout destination immediately before each policy evaluation.
+    args["eval_video_save_dir"] = None
+
+    while succ_seed < test_num:
+        render_freq = args["render_freq"]
+        args["render_freq"] = 0
+
+        if expert_check:
+            try:
+                TASK_ENV.setup_demo(now_ep_num=now_id, seed=now_seed, is_test=True, **args)
+                episode_info = TASK_ENV.play_once()
+                TASK_ENV.close_env()
+            except UnStableError as e:
+                # print(" -------------")
+                # print("Error: ", e)
+                # print(" -------------")
+                TASK_ENV.close_env()
+                now_seed += 1
+                args["render_freq"] = render_freq
+                continue
+            except Exception as e:
+                # stack_trace = traceback.format_exc()
+                # print(" -------------")
+                # print("Error: ", e)
+                # print(" -------------")
+                TASK_ENV.close_env()
+                now_seed += 1
+                args["render_freq"] = render_freq
+                print("error occurs !")
+                continue
+
+        if (not expert_check) or (TASK_ENV.plan_success and TASK_ENV.check_success()):
+            succ_seed += 1
+            suc_test_seed_list.append(now_seed)
+        else:
+            now_seed += 1
+            args["render_freq"] = render_freq
+            continue
+
+        args["render_freq"] = render_freq
+
+        rollout_number = int(TASK_ENV.test_num) + 1
+        rollout_artifact_dir = save_dir / f"rollout{rollout_number:03d}_in_progress"
+        rollout_artifact_dir.mkdir(parents=True, exist_ok=True)
+        args["eval_video_save_dir"] = str(rollout_artifact_dir) if args.get("eval_video_log") else None
+
+        TASK_ENV.setup_demo(now_ep_num=now_id, seed=now_seed, is_test=True, **args)
+        set_artifact_dir = getattr(model, "set_episode_artifact_dir", None)
+        if callable(set_artifact_dir):
+            set_artifact_dir(rollout_artifact_dir)
+        episode_info_list = [episode_info["info"]]
+        results = generate_episode_descriptions(args["task_name"], episode_info_list, test_num)
+        instruction = np.random.choice(results[0][instruction_type])
+        TASK_ENV.set_instruction(instruction=instruction)  # set language instruction
+
+        # Persist the setup needed to deterministically reconstruct this
+        # rollout before replaying its recorded action prefix for recovery.
+        recovery_context = {
+            "task": task_name,
+            "seed": int(now_seed),
+            "rollout": rollout_number,
+            "now_ep_num": int(now_id),
+            "instruction": str(instruction),
+            "instruction_type": instruction_type,
+            "expert_episode_info": episode_info.get("info", {}),
+            "setup": dict(args),
+        }
+        (rollout_artifact_dir / "recovery_context.json").write_text(
+            json.dumps(recovery_context, indent=2, default=_recovery_json_default),
+            encoding="utf-8",
+        )
+        action_log_path = rollout_artifact_dir / "actions.jsonl"
+        observation_log_path = rollout_artifact_dir / "observations.jsonl"
+
+        if TASK_ENV.eval_video_path is not None:
+            final_video_path = Path(TASK_ENV.eval_video_path) / "video.mp4"
+            tmp_video_path, final_video_path = prepare_eval_video_output(final_video_path)
+            ffmpeg = subprocess.Popen(
+                [
+                    "ffmpeg",
+                    "-y",
+                    "-loglevel",
+                    "error",
+                    "-f",
+                    "rawvideo",
+                    "-pixel_format",
+                    "rgb24",
+                    "-video_size",
+                    video_size,
+                    "-framerate",
+                    "10",
+                    "-i",
+                    "-",
+                    "-pix_fmt",
+                    "yuv420p",
+                    "-vcodec",
+                    "libx264",
+                    "-crf",
+                    "23",
+                    str(tmp_video_path),
+                ],
+                stdin=subprocess.PIPE,
+            )
+            TASK_ENV._set_eval_video_ffmpeg(
+                ffmpeg,
+                tmp_video_path=tmp_video_path,
+                final_video_path=final_video_path,
+            )
+
+        recovery_view_encoders = _start_recovery_view_encoders(
+            rollout_artifact_dir,
+            TASK_ENV.get_obs(),
+            fps=10,
+        )
+
+        succ = False
+        reset_func(model)
+        while TASK_ENV.take_action_cnt < TASK_ENV.step_lim:
+            observation = TASK_ENV.get_obs()
+            for camera_name, encoder in recovery_view_encoders.items():
+                frame = observation["observation"][camera_name]["rgb"]
+                encoder.stdin.write(np.asarray(frame, dtype=np.uint8).tobytes())
+            env_step_before_action = int(TASK_ENV.take_action_cnt)
+            observation_record = {
+                "timestep": env_step_before_action,
+                "state": np.asarray(observation.get("joint_action", {}).get("vector", []), dtype=np.float32).reshape(-1).tolist(),
+                "instruction": str(TASK_ENV.get_instruction()),
+            }
+            with observation_log_path.open("a", encoding="utf-8") as observation_file:
+                observation_file.write(json.dumps(observation_record) + "\n")
+            eval_func(TASK_ENV, model, observation)
+            executed_action = getattr(TASK_ENV, "_last_executed_action", None)
+            if executed_action is not None and int(TASK_ENV.take_action_cnt) > env_step_before_action:
+                action_record = {
+                    "timestep": env_step_before_action,
+                    "action_type": getattr(TASK_ENV, "_last_executed_action_type", "qpos"),
+                    "action": np.asarray(executed_action).reshape(-1).tolist(),
+                }
+                with action_log_path.open("a", encoding="utf-8") as action_file:
+                    action_file.write(json.dumps(action_record) + "\n")
+            if TASK_ENV.eval_success:
+                succ = True
+                break
+        task_total_reward += TASK_ENV.max_reward
+        _close_recovery_view_encoders(recovery_view_encoders)
+        if TASK_ENV.eval_video_path is not None:
+            TASK_ENV._del_eval_video_ffmpeg()
+
+        if succ:
+            TASK_ENV.suc += 1
+            print("\033[92mSuccess!\033[0m", " | max reward:", TASK_ENV.max_reward)
+            result_str = "Success"
+        else:
+            print("\033[91mFail!\033[0m", " | max reward:", TASK_ENV.max_reward)
+            result_str = "Fail"
+
+        log_file = args.get("log_file", None)
+        if log_file is not None:
+            try:
+                with open(log_file, "a", encoding="utf-8") as f:
+                    f.write(
+                        f"episode_id={now_id}, "
+                        f"seed={now_seed}, "
+                        f"result={result_str}, "
+                        f"max reward: {TASK_ENV.max_reward}\n"
+                    )
+            except Exception as e:
+                print(f"[Log Warning] Failed to write log: {e}")
+
+        rollout_metadata = {
+            "task": task_name,
+            "rollout": rollout_number,
+            "seed": int(now_seed),
+            "result": result_str.lower(),
+            "success": bool(succ),
+            "max_reward": float(TASK_ENV.max_reward),
+            "environment_steps": int(TASK_ENV.take_action_cnt),
+            "action_plan_count": getattr(model, "action_plan_index", None),
+        }
+        with (rollout_artifact_dir / "rollout.json").open("w", encoding="utf-8") as f:
+            json.dump(rollout_metadata, f, indent=2)
+        final_rollout_dir = save_dir / f"rollout{rollout_number:03d}_{result_str.lower()}"
+        rollout_artifact_dir.rename(final_rollout_dir)
+
+        now_id += 1
+        TASK_ENV.close_env(clear_cache=((succ_seed + 1) % clear_cache_freq == 0))
+
+        if TASK_ENV.render_freq:
+            TASK_ENV.viewer.close()
+
+        TASK_ENV.test_num += 1
+
+        print(
+            f"\033[93m{task_name}\033[0m | \033[94m{args['policy_name']}\033[0m | \033[92m{args['task_config']}\033[0m | \033[91m{args['ckpt_setting']}\033[0m\n"
+            f"Success rate: \033[96m{TASK_ENV.suc}/{TASK_ENV.test_num}\033[0m => \033[95m{round(TASK_ENV.suc/TASK_ENV.test_num*100, 1)}%\033[0m, current seed: \033[90m{now_seed}\033[0m\n"
+        )
+        # TASK_ENV._take_picture()
+        now_seed += 1
+
+    return now_seed, TASK_ENV.suc, task_total_reward
+
+
+def parse_args_and_config():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--config", type=str, required=True)
+    parser.add_argument("--overrides", nargs=argparse.REMAINDER)
+    args = parser.parse_args()
+
+    with open(args.config, "r", encoding="utf-8") as f:
+        config = yaml.safe_load(f)
+
+    # Parse overrides
+    def parse_override_pairs(pairs):
+        override_dict = {}
+        for i in range(0, len(pairs), 2):
+            key = pairs[i].lstrip("--")
+            value = pairs[i + 1]
+            try:
+                value = eval(value)
+            except:
+                pass
+            override_dict[key] = value
+        return override_dict
+
+    if args.overrides:
+        overrides = parse_override_pairs(args.overrides)
+        config.update(overrides)
+
+    return config
+
+
+if __name__ == "__main__":
+    from test_render import Sapien_TEST
+    Sapien_TEST()
+
+    usr_args = parse_args_and_config()
+
+    main(usr_args)
